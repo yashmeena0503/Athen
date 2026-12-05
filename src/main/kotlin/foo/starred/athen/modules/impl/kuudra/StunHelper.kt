@@ -19,8 +19,6 @@ import foo.starred.kontext.api.item.extension.get
 import foo.starred.kontext.api.item.resolver.impl.GenericKontextItemDataResolver
 import foo.starred.parallax.api.primitives.ParallaxBox
 import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket
-import net.minecraft.util.Mth
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
@@ -97,16 +95,22 @@ object StunHelper : Module(
 
             if (KuudraAPI.inRun && stripped == "You purchased Human Cannonball!") {
                 stunning = true
+                "stunning on".mod()
                 fn()
             }
         }
 
-        on<PacketEvent.Receive, ClientboundPlayerPositionPacket> {
+        on<TickEvent.Client.End> {
             if (!stunning) return@on
             if (belly) return@on
+            val p = client.player ?: return@on
 
-            val p = change.position
-            if (Mth.floor(p.x) == -161 && Mth.floor(p.y) == 49 && Mth.floor(p.z) == -186) belly = true
+            val dx = p.x + 161.0
+            val dz = p.z + 186.0
+            if (
+                p.y < 55.0 &&
+                dx * dx + dz * dz <= 1600.0
+            ) belly = true
         }
 
         on<WorldRenderEvent.Extract> {
