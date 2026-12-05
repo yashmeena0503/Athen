@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
+import foo.starred.athen.Athen
 
 @LoadableAthenModule
 @AthenModuleScope(islands = [PresetSkyBlockIsland.KUUDRA])
@@ -95,7 +96,7 @@ object StunHelper : Module(
 
             if (KuudraAPI.inRun && stripped == "You purchased Human Cannonball!") {
                 stunning = true
-                "stunning on".mod()
+                Athen.LOGGER.debug("Player purchased Human Cannonball, stunning = true")
                 fn()
             }
         }
@@ -110,7 +111,10 @@ object StunHelper : Module(
             if (
                 p.y < 55.0 &&
                 dx * dx + dz * dz <= 1600.0
-            ) belly = true
+            ) {
+                belly = true
+                Athen.LOGGER.debug("Player entered belly")
+            }
         }
 
         on<WorldRenderEvent.Extract> {
