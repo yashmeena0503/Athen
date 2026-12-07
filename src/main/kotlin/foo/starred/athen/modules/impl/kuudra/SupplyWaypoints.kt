@@ -40,7 +40,7 @@ object SupplyWaypoints : Module(
     private val changeColor by config.switch("Detect player proximity", true)
     private val playerColor by config.colorPicker("Nearby color", MochaColorScheme.Peach.argb)
 
-    private val customMessages = config.switch("Custom supply messages", true)
+    private val customMessages by config.switch("Custom supply messages", true)
     private val textStyle by config.input("Supply text style", "<gray>➤ <red>#user <r>recovered a supply in <red>#time <gray>(#cur/#max)")
     private val _unused by config.variables("#user", "#time", "#cur", "#max")
 
@@ -48,6 +48,7 @@ object SupplyWaypoints : Module(
 
     init {
         on<MessageEvent.Chat.Intercept> {
+            if (!customMessages) return@on
             if (KuudraAPI.phase != KuudraPhase.Supply) return@on
 
             val (user, cur, max) = supplyRegex.find(stripped)?.destructured ?: return@on
@@ -61,7 +62,7 @@ object SupplyWaypoints : Module(
                     .replace("#max", max)
                     .parse(true)
             )
-        }.runWhen(customMessages.state)
+        }
 
         on<WorldRenderEvent.Extract> {
             if (!KuudraAPI.inRun) return@on

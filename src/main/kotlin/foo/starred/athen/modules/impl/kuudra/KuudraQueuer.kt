@@ -25,7 +25,10 @@ object KuudraQueuer : Module(
     init {
         on<MessageEvent.Chat.Receive> {
             val (message) = partyRegex.find(stripped)?.destructured ?: return@on
-            if (message == "!dt") bool = true
+            if (message == "!dt") {
+                bool = true
+                MinecraftCommands.server("pc skipping requeue")
+            }
         }.runWhen(PresetSkyBlockIsland.KUUDRA.state)
 
         on<KuudraEvent.End.Success> {
